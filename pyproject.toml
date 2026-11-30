@@ -28,7 +28,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.uv.sources]
-browser-harness = { git = "https://github.com/browser-use/browser-harness", rev = "0727ae7" }
+browser-harness = { git = "https://github.com/browser-use/browser-harness", rev = "355dae7" }
 
 [dependency-groups]
 dev = [
