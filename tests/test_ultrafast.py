@@ -142,6 +142,13 @@ def ids(text):
     return re.sub(r'\[\d+\]', '[N]', text)
 
 
+def after_new_tab(out):
+    # browser-harness 0.1.14 and later print one `new_tab: <id> <url>` line for each new_tab(url) call.
+    line, rest = out.split('\n', 1)
+    assert line.startswith('new_tab: '), out
+    return rest
+
+
 # --- mode option and the unchanged default path ---
 
 def test_mode_validation(tmp_path):
@@ -194,7 +201,7 @@ async def test_ultrafast_cell_timeout_has_10s_more(repl):
 async def test_state_format(repl, site):
     out, err = await cell(repl, f"new_tab('{site}/form'); bu.state()")
     assert err is None, err
-    assert ids(out) == f'''[state] Demo | {site}/form
+    assert ids(after_new_tab(out)) == f'''[state] Demo | {site}/form
 ## Book a trip
 Pick a city and a date.
 [N] textbox "City" = "Bern"
@@ -233,7 +240,7 @@ async def test_state_marks_new_ids_and_truncates(repl, site):
 async def test_state_shadow_dom_iframe_and_hidden_file_input(repl, site):
     out, err = await cell(repl, f"new_tab('{site}/frames'); bu.state()" + IDOF)
     assert err is None, err
-    body = ids(out)
+    body = ids(after_new_tab(out))
     assert body.startswith(f'[state] Frames | {site}/frames\n[N] file "cv" (hidden)\n'), out
     assert '[N] button "Shadow button"' in body
     assert f'--- frame {site}/inner ---\n[N] button "Inner button"' in body
@@ -340,7 +347,7 @@ async def test_drain_events_still_returns_events(repl, site):
 
 async def test_state_printed_once_per_cell(repl, site):
     out, err = await cell(repl, f"new_tab('{site}/act'); print('hi')" + IDOF)
-    assert err is None and out == 'hi\n'  # no bu action: nothing printed automatically
+    assert err is None and after_new_tab(out) == 'hi\n'  # no bu action: nothing printed automatically
     out, err = await cell(repl, "bu.state()")
     assert out.count('[state]') == 1
     out, err = await cell(repl, "bu.click(idof('Go')); s = bu.state()")

@@ -86,7 +86,8 @@ async def test_browser_screenshot_and_finish_from_repl(browser, tmp_path):
     assert result.status == 'completed', result.error
     assert json.loads(result.output) == [{'h': 'Hello', 'title': 'T'}]
     first = [p for p in seen[1].parts if isinstance(p, ToolReturnPart)][0]
-    assert first.content[0].strip() == 'Hello'
+    printed = first.content[0].strip().splitlines()
+    assert printed[0].startswith('new_tab: ') and printed[1:] == ['Hello'], printed
     assert any(getattr(c, 'is_image', False) for c in first.content)  # native image to the model
     assert [p for p in seen[2].parts if isinstance(p, ToolReturnPart)][0].content[0].strip() == '1'
 
